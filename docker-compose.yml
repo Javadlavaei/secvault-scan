@@ -1,0 +1,13 @@
+services:
+  secvault-scan:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - secvault-data:/app/data
+    environment:
+      SECVAULT_DB_PATH: /app/data/secvault.db
+    restart: unless-stopped
+
+volumes:
+  secvault-data:

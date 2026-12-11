@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cpp20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, test, and benchmark C++20 core
+        run: make -C engine-cpp lib test bench
+
+  python-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build native library
+        run: make -C engine-cpp lib
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Lint and test backend
+        run: |
+          ruff check backend/src backend/tests
+          PYTHONPATH=backend/src pytest -v backend/tests
+
+  typescript-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Typecheck and build console
+        working-directory: frontend
+        run: |
+          npm install --no-audit --no-fund
+          npx tsc --noEmit
+          npm run build
